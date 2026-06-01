@@ -201,6 +201,18 @@ public:
   bool layer_visibility_follows_selection ();
 
   /**
+   *  @brief Set the "layer animation follows selection" flag
+   *
+   *  If this flag is set, the selected layer blinks (animation mode 2).
+   */
+  void set_layer_animation_follows_selection (bool f);
+
+  /**
+   *  @brief Get the "layer animation follows selection" flag
+   */
+  bool layer_animation_follows_selection ();
+
+  /**
    *  @brief Set the "test_shapes_in_view" flag
    *
    *  If this flag is set, layers without a shape in the viewport are shown "empty".
@@ -416,6 +428,8 @@ private:
   tl::DeferredMethod<LayerControlPanel> m_do_update_visibility_dm;
   bool m_no_stipples;
   bool m_layer_visibility_follows_selection;
+  bool m_layer_animation_follows_selection;
+  tl::DeferredMethod<LayerControlPanel> m_do_update_animation_dm;
   QLabel *m_no_stipples_label;
   lay::DecoratedLineEdit *mp_search_edit_box;
   QAction *mp_case_sensitive;
@@ -438,6 +452,7 @@ private:
 
   void do_update_content ();
   void do_update_visibility ();
+  void do_update_animation ();
   void do_update_hidden_flags ();
   void do_delete ();
   void do_copy ();

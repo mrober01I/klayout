@@ -230,6 +230,7 @@ msvc {
   } else {
 
     QMAKE_CXXFLAGS += -fvisibility=hidden
+    QMAKE_LFLAGS += -L/tmp/msrobert_gl_fix -Wl,--allow-shlib-undefined
 
   }
 

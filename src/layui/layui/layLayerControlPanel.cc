@@ -214,7 +214,9 @@ LayerControlPanel::LayerControlPanel (lay::LayoutViewBase *view, db::Manager *ma
     m_do_update_content_dm (this, &LayerControlPanel::do_update_content),
     m_do_update_visibility_dm (this, &LayerControlPanel::do_update_visibility),
     m_no_stipples (false),
-    m_layer_visibility_follows_selection (false)
+    m_layer_visibility_follows_selection (false),
+    m_layer_animation_follows_selection (false),
+    m_do_update_animation_dm (this, &LayerControlPanel::do_update_animation)
 {
   setObjectName (QString::fromUtf8 (name));
 
@@ -1752,6 +1754,30 @@ LayerControlPanel::layer_visibility_follows_selection ()
 }
 
 void
+LayerControlPanel::set_layer_animation_follows_selection (bool f)
+{
+  if (f != m_layer_animation_follows_selection) {
+    m_layer_animation_follows_selection = f;
+    if (f) {
+      m_do_update_animation_dm ();
+    } else {
+      //  reset all animations when turning the feature off
+      for (lay::LayerPropertiesConstIterator l = mp_view->begin_layers (); ! l.at_end (); ++l) {
+        lay::LayerProperties props (*l);
+        props.set_animation (0);
+        mp_view->set_properties (l, props);
+      }
+    }
+  }
+}
+
+bool
+LayerControlPanel::layer_animation_follows_selection ()
+{
+  return m_layer_animation_follows_selection;
+}
+
+void
 LayerControlPanel::set_hide_empty_layers (bool f)
 {
   mp_model->set_hide_empty_layers (f);
@@ -1901,6 +1927,33 @@ LayerControlPanel::do_update_visibility ()
   for (lay::LayerPropertiesConstIterator l = mp_view->begin_layers (); ! l.at_end (); ++l) {
     lay::LayerProperties props (*l);
     props.set_visible (sel_uints.find (l.uint ()) != sel_uints.end () || l->has_children ());
+    mp_view->set_properties (l, props);
+  }
+}
+
+void
+LayerControlPanel::do_update_animation ()
+{
+  if (! m_layer_animation_follows_selection) {
+    return;
+  }
+
+  std::set<size_t> sel_uints;
+
+  QModelIndexList selected = mp_layer_list->selectionModel ()->selectedIndexes ();
+  for (QModelIndexList::const_iterator i = selected.begin (); i != selected.end (); ++i) {
+    if (i->column () == 0) {
+      sel_uints.insert (mp_model->iterator (*i).uint ());
+    }
+  }
+
+  for (lay::LayerPropertiesConstIterator l = mp_view->begin_layers (); ! l.at_end (); ++l) {
+    lay::LayerProperties props (*l);
+    if (sel_uints.find (l.uint ()) != sel_uints.end () && ! l->has_children ()) {
+      props.set_animation (2);  //  blinking
+    } else {
+      props.set_animation (0);  //  no animation
+    }
     mp_view->set_properties (l, props);
   }
 }
@@ -2204,6 +2257,9 @@ LayerControlPanel::selection_changed (const QItemSelection &, const QItemSelecti
   if (m_layer_visibility_follows_selection) {
     m_do_update_visibility_dm ();
   }
+  if (m_layer_animation_follows_selection) {
+    m_do_update_animation_dm ();
+  }
   emit selected_layers_changed ();
 }
 
@@ -2462,6 +2518,7 @@ public:
 
     menu_entries.push_back (lay::separator ("visibility_group", at));
     menu_entries.push_back (lay::config_menu_item ("visibility_follows_selection", at, tl::to_string (QObject::tr ("Visibility Follows Selection")), cfg_layer_visibility_follows_selection, "?"));
+    menu_entries.push_back (lay::config_menu_item ("animation_follows_selection", at, tl::to_string (QObject::tr ("Animate Selected")), cfg_layer_animation_follows_selection, "?"));
     menu_entries.push_back (lay::menu_item ("cm_lv_hide", "hide", at, tl::to_string (QObject::tr ("Hide"))));
     menu_entries.push_back (lay::menu_item ("cm_lv_hide_all", "hide_all", at, tl::to_string (QObject::tr ("Hide All"))));
     menu_entries.push_back (lay::menu_item ("cm_lv_show", "show", at, tl::to_string (QObject::tr ("Show"))));

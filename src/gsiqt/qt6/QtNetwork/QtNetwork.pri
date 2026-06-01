@@ -16,10 +16,6 @@ SOURCES += \
   $$PWD/gsiDeclQDnsMailExchangeRecord.cc \
   $$PWD/gsiDeclQDnsServiceRecord.cc \
   $$PWD/gsiDeclQDnsTextRecord.cc \
-  $$PWD/gsiDeclQDtls.cc \
-  $$PWD/gsiDeclQDtlsClientVerifier.cc \
-  $$PWD/gsiDeclQDtlsClientVerifier_GeneratorParameters.cc \
-  $$PWD/gsiDeclQDtlsError.cc \
   $$PWD/gsiDeclQHostAddress.cc \
   $$PWD/gsiDeclQHostInfo.cc \
   $$PWD/gsiDeclQHstsPolicy.cc \
@@ -43,19 +39,14 @@ SOURCES += \
   $$PWD/gsiDeclQNetworkProxyQuery.cc \
   $$PWD/gsiDeclQNetworkReply.cc \
   $$PWD/gsiDeclQNetworkRequest.cc \
-  $$PWD/gsiDeclQOcspCertificateStatus.cc \
-  $$PWD/gsiDeclQOcspRevocationReason.cc \
   $$PWD/gsiDeclQPasswordDigestor.cc \
   $$PWD/gsiDeclQSsl.cc \
   $$PWD/gsiDeclQSslCertificate.cc \
   $$PWD/gsiDeclQSslCertificateExtension.cc \
   $$PWD/gsiDeclQSslCipher.cc \
   $$PWD/gsiDeclQSslConfiguration.cc \
-  $$PWD/gsiDeclQSslDiffieHellmanParameters.cc \
-  $$PWD/gsiDeclQSslEllipticCurve.cc \
   $$PWD/gsiDeclQSslError.cc \
   $$PWD/gsiDeclQSslKey.cc \
-  $$PWD/gsiDeclQSslPreSharedKeyAuthenticator.cc \
   $$PWD/gsiDeclQSslSocket.cc \
   $$PWD/gsiDeclQTcpServer.cc \
   $$PWD/gsiDeclQTcpSocket.cc \
